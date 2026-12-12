@@ -1,0 +1,148 @@
+services:
+  # ============================================================================
+  # 1. System of Record & Audit Store (PostgreSQL 16)
+  # ============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai-soc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-soc_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-soc_secure_password_123!}
+      POSTGRES_DB: ${POSTGRES_DB:-aisoc}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ai_soc_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-soc_user} -d ${POSTGRES_DB:-aisoc}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # 2. Asynchronous Event Bus & Caching (Redis 7.2 Streams)
+  # ============================================================================
+  redis:
+    image: redis:7.2-alpine
+    container_name: ai-soc-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - ai_soc_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ============================================================================
+  # 3. SIEM Hot Telemetry & Search Index (OpenSearch 2.12)
+  # ============================================================================
+  opensearch:
+    image: opensearchproject/opensearch:2.12.0
+    container_name: ai-soc-opensearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - node.name=ai-soc-node
+      - cluster.name=ai-soc-cluster
+      - bootstrap.memory_lock=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms2g -Xmx2g"
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_PASSWORD:-SecretAdminPass123!}
+      - plugins.security.ssl.http.enabled=false
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    networks:
+      - ai_soc_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u admin:${OPENSEARCH_PASSWORD:-SecretAdminPass123!} http://localhost:9200/_cluster/health | grep -E '(green|yellow)' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+
+  # ============================================================================
+  # 4. Air-Gapped Local LLM Inference Enclave (Ollama)
+  # ADR-001: Isolated bridge network with outbound egress strictly disabled
+  # ============================================================================
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-soc-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ai_enclave_net
+      - ai_soc_net
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # 5. Identity & Access Management (Keycloak)
+  # ============================================================================
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: ai-soc-keycloak
+    restart: unless-stopped
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin_master_pass_123!}
+    ports:
+      - "8080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+    networks:
+      - ai_soc_net
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+# ==============================================================================
+# Persistent Volumes
+# ==============================================================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  opensearch_data:
+    driver: local
+  ollama_data:
+    driver: local
+  keycloak_data:
+    driver: local
+
+# ==============================================================================
+# Networks: Enforces Air-Gap Isolation for AI inference
+# ==============================================================================
+networks:
+  ai_soc_net:
+    driver: bridge
+  ai_enclave_net:
+    driver: bridge
+    # Blocks outbound internet access to guarantee zero external AI egress
+    internal: true

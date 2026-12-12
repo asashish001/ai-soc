@@ -1,0 +1,58 @@
+# Asset Criticality Registry & Network Topology Mapping
+version: "1.0"
+updated_at: "2026-10-24"
+
+assets:
+  - host_id: "dc-01.corp.local"
+    hostname: "dc-01"
+    ip_address: "10.0.1.10"
+    role: "Primary Active Directory Domain Controller"
+    criticality_tier: "TIER_1_CRITICAL"
+    criticality_score: 95
+    tags: ["identity", "domain_controller", "tier0_asset"]
+    owner: "IT Systems Team"
+
+  - host_id: "db-prod-01.corp.local"
+    hostname: "db-prod-01"
+    ip_address: "10.0.2.15"
+    role: "Production PostgreSQL & Customer Database"
+    criticality_tier: "TIER_1_CRITICAL"
+    criticality_score: 90
+    tags: ["database", "customer_data", "pci_scope"]
+    owner: "Engineering Ops"
+
+  - host_id: "srv-app-01.corp.local"
+    hostname: "srv-app-01"
+    ip_address: "10.0.2.20"
+    role: "Core Internal Web Application Server"
+    criticality_tier: "TIER_2_HIGH"
+    criticality_score: 75
+    tags: ["web_app", "internal_tools"]
+    owner: "Engineering Ops"
+
+  - host_id: "ws-fin-12.corp.local"
+    hostname: "ws-fin-12"
+    ip_address: "10.0.3.45"
+    role: "Finance Director Workstation"
+    criticality_tier: "TIER_2_HIGH"
+    criticality_score: 80
+    tags: ["workstation", "finance", "executive"]
+    owner: "Finance Department"
+
+  - host_id: "ws-eng-04.corp.local"
+    hostname: "ws-eng-04"
+    ip_address: "10.0.3.88"
+    role: "Developer Workstation"
+    criticality_tier: "TIER_3_MEDIUM"
+    criticality_score: 50
+    tags: ["workstation", "engineering"]
+    owner: "Engineering Team"
+
+  - host_id: "ws-sales-09.corp.local"
+    hostname: "ws-sales-09"
+    ip_address: "10.0.3.112"
+    role: "Sales Rep Workstation"
+    criticality_tier: "TIER_3_MEDIUM"
+    criticality_score: 40
+    tags: ["workstation", "sales"]
+    owner: "Sales Department"
