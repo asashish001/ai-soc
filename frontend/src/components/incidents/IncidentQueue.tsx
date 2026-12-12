@@ -28,13 +28,13 @@ export function IncidentQueue({
       style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.04em', color: '#334155' }}>
+        <h2 style={{ fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-heading)' }}>
           INCIDENTS ({cases.length})
         </h2>
       </div>
 
       <div style={{ position: 'relative' }}>
-        <Search size={14} color="#64748b" style={{ position: 'absolute', left: '10px', top: '10px' }} />
+        <Search size={14} color="var(--text-muted)" style={{ position: 'absolute', left: '10px', top: '10px' }} />
         <input
           type="text"
           className="input-field"
@@ -53,9 +53,9 @@ export function IncidentQueue({
               type="button"
               onClick={() => onChangeSeverity(filter)}
               style={{
-                background: active ? '#2563eb' : '#f1f5f9',
-                color: active ? '#ffffff' : '#475569',
-                border: active ? '1px solid #2563eb' : '1px solid #e2e8f0',
+                background: active ? 'var(--tab-active-bg)' : 'var(--bg-tertiary)',
+                color: active ? 'var(--tab-active-text)' : 'var(--text-secondary)',
+                border: active ? '1px solid var(--border-selected)' : '1px solid var(--border-subtle)',
                 borderRadius: '5px',
                 padding: '4px 8px',
                 fontSize: '0.68rem',
@@ -71,7 +71,7 @@ export function IncidentQueue({
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '72vh', overflowY: 'auto' }}>
         {cases.length === 0 ? (
-          <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '0.8rem', color: '#64748b' }}>
+          <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
             No matching incidents.
           </div>
         ) : (
@@ -87,26 +87,26 @@ export function IncidentQueue({
                 style={{
                   padding: '12px',
                   cursor: 'pointer',
-                  background: isSelected ? '#eff6ff' : '#f8fafc',
-                  border: isSelected ? '1px solid #3b82f6' : '1px solid #e2e8f0',
-                  boxShadow: isSelected ? '0 2px 8px rgba(37, 99, 235, 0.12)' : 'none',
+                  background: isSelected ? 'var(--bg-selected)' : 'var(--bg-secondary)',
+                  border: isSelected ? '1px solid var(--border-selected)' : '1px solid var(--border-subtle)',
+                  boxShadow: isSelected ? 'var(--shadow-selected)' : 'none',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <span className={`badge badge-${c.severity.toLowerCase()}`}>{c.severity}</span>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: '#0f172a' }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)' }}>
                     {c.risk_score.toFixed(0)}/100
                   </span>
                 </div>
 
-                <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#0f172a', marginBottom: '8px', lineHeight: 1.35 }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px', lineHeight: 1.35 }}>
                   {c.title}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: '#64748b' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                   <span style={{ fontFamily: 'var(--font-mono)' }}>{c.entities[0]?.value || 'endpoint'}</span>
                   {pendingCount > 0 ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#c2410c', fontWeight: 600 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: 'var(--sev-high)', fontWeight: 600 }}>
                       <Clock size={12} /> {pendingCount} pending
                     </span>
                   ) : (

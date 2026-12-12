@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import type { IncidentCase, PlaybookAction, AuditLog } from './types';
 import { fetchIncidents, fetchAuditLogs, fetchHealth, approvePlaybook } from './api/client';
 import { INITIAL_MOCK_CASES, INITIAL_MOCK_AUDIT, createSimulatedCase } from './data/mockData';
-import { HeaderBar, type MainView } from './components/layout/HeaderBar';
+import { HeaderBar, type MainView, type ThemeMode } from './components/layout/HeaderBar';
 import { IncidentQueue } from './components/incidents/IncidentQueue';
 import { RiskSummaryBar } from './components/risk/RiskSummaryBar';
 import { RiskRadarChart } from './components/risk/RiskRadarChart';
@@ -14,6 +14,25 @@ import { FileText, Clock, Crosshair, LayoutDashboard } from 'lucide-react';
 
 type DetailTab = 'overview' | 'timeline' | 'risk';
 
+const THEME_STORAGE_KEY = 'aisoc-theme';
+
+function getInitialTheme(): ThemeMode {
+  if (typeof document !== 'undefined') {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+  }
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'light' || stored === 'dark') return stored;
+  } catch {
+    // Ignore storage access errors
+  }
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+}
+
 function extractCitedPolicies(summary?: string | null): string[] {
   if (!summary) return [];
   const matches = summary.match(/\[policy_id:\s*([^\]]+)\]/g) ?? [];
@@ -21,6 +40,7 @@ function extractCitedPolicies(summary?: string | null): string[] {
 }
 
 export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [cases, setCases] = useState<IncidentCase[]>(INITIAL_MOCK_CASES);
   const [selectedCaseId, setSelectedCaseId] = useState<string>(INITIAL_MOCK_CASES[0].id);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(INITIAL_MOCK_AUDIT);
@@ -32,6 +52,30 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pendingApprovalAction, setPendingApprovalAction] = useState<PlaybookAction | null>(null);
   const [citationModalText, setCitationModalText] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mediaQuery) return;
+
+    const handleSystemChange = (event: MediaQueryListEvent) => {
+      try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored !== 'light' && stored !== 'dark') {
+          setTheme(event.matches ? 'dark' : 'light');
+        }
+      } catch {
+        setTheme(event.matches ? 'dark' : 'light');
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleSystemChange);
+    return () => mediaQuery.removeEventListener('change', handleSystemChange);
+  }, []);
 
   useEffect(() => {
     async function loadData() {
@@ -52,6 +96,18 @@ export function App() {
     }
     loadData();
   }, []);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  };
 
   const filteredCases = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -175,6 +231,8 @@ export function App() {
         pendingApprovalsCount={totalPendingApprovals}
         auditCount={auditLogs.length}
         isHealthy={isHealthy}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onSimulateAttack={handleTriggerSimulatedAttack}
       />
 
@@ -237,12 +295,12 @@ export function App() {
                 </div>
               </div>
 
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#0f172a', lineHeight: 1.35 }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.35 }}>
                 {selectedCase.title}
               </h2>
 
               {selectedCase.description && (
-                <p style={{ fontSize: '0.84rem', color: '#475569' }}>{selectedCase.description}</p>
+                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>{selectedCase.description}</p>
               )}
 
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -251,15 +309,15 @@ export function App() {
                     key={`${e.type}-${e.value}-${idx}`}
                     style={{
                       padding: '2px 8px',
-                      background: '#f8fafc',
-                      border: '1px solid #e2e8f0',
+                      background: 'var(--bg-secondary)',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '4px',
                       fontSize: '0.73rem',
                       fontFamily: 'var(--font-mono)',
-                      color: '#334155',
+                      color: 'var(--text-heading)',
                     }}
                   >
-                    <strong style={{ color: '#2563eb' }}>{e.type}:</strong> {e.value}
+                    <strong style={{ color: 'var(--accent-primary)' }}>{e.type}:</strong> {e.value}
                   </span>
                 ))}
               </div>
@@ -277,21 +335,21 @@ export function App() {
                 <div
                   style={{
                     padding: '16px',
-                    background: '#f8fafc',
+                    background: 'var(--bg-secondary)',
                     borderRadius: '12px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid var(--border-subtle)',
                   }}
                 >
-                  <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.04em', color: '#0e7490', marginBottom: '8px' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--accent-cyan)', marginBottom: '8px' }}>
                     AI INVESTIGATION SUMMARY
                   </div>
-                  <div style={{ fontSize: '0.88rem', color: '#1e293b', lineHeight: 1.6 }}>
+                  <div style={{ fontSize: '0.88rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
                     {selectedCase.ai_summary || 'Forensic investigation in progress...'}
                   </div>
 
                   {(selectedCase.raw_event_ids.length > 0 || citedPolicies.length > 0) && (
                     <div style={{ marginTop: '12px', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.7rem', color: '#64748b', fontWeight: 600 }}>EVIDENCE:</span>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>EVIDENCE:</span>
                       {selectedCase.raw_event_ids.map((id) => (
                         <span
                           key={id}
@@ -310,9 +368,9 @@ export function App() {
                           key={policyId}
                           className="citation-chip"
                           style={{
-                            background: '#f5f3ff',
-                            color: '#6d28d9',
-                            borderColor: 'rgba(109, 40, 217, 0.3)',
+                            background: 'var(--accent-purple-bg)',
+                            color: 'var(--accent-purple)',
+                            borderColor: 'var(--accent-purple-border)',
                           }}
                           onClick={() =>
                             setCitationModalText(
@@ -364,29 +422,29 @@ export function App() {
             <div
               style={{
                 padding: '14px 18px',
-                borderBottom: '1px solid #e2e8f0',
-                background: '#f8fafc',
+                borderBottom: '1px solid var(--border-subtle)',
+                background: 'var(--bg-secondary)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
               }}
             >
-              <FileText size={17} color="#0e7490" />
-              <h3 style={{ fontSize: '0.92rem', color: '#0f172a' }}>Evidence Reference</h3>
+              <FileText size={17} color="var(--accent-cyan)" />
+              <h3 style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>Evidence Reference</h3>
             </div>
             <div
               style={{
                 padding: '18px',
                 fontSize: '0.84rem',
                 fontFamily: 'var(--font-mono)',
-                color: '#334155',
+                color: 'var(--text-heading)',
                 whiteSpace: 'pre-wrap',
                 lineHeight: 1.5,
               }}
             >
               {citationModalText}
             </div>
-            <div style={{ padding: '12px 18px', background: '#f8fafc', borderTop: '1px solid #e2e8f0', textAlign: 'right' }}>
+            <div style={{ padding: '12px 18px', background: 'var(--bg-secondary)', borderTop: '1px solid var(--border-subtle)', textAlign: 'right' }}>
               <button type="button" className="btn btn-secondary" onClick={() => setCitationModalText(null)}>
                 Close
               </button>

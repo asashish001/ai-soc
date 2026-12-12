@@ -41,13 +41,13 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
   const getTierStyles = (tier: string) => {
     switch (tier) {
       case 'VERY_HIGH':
-        return { color: '#be123c', bg: '#fff1f2', border: 'rgba(225, 29, 72, 0.3)' };
+        return { color: 'var(--sev-critical)', bg: 'var(--sev-critical-bg)', border: 'var(--sev-critical-border)' };
       case 'HIGH':
-        return { color: '#c2410c', bg: '#fff7ed', border: 'rgba(234, 88, 12, 0.3)' };
+        return { color: 'var(--sev-high)', bg: 'var(--sev-high-bg)', border: 'var(--sev-high-border)' };
       case 'MEDIUM':
-        return { color: '#a16207', bg: '#fefce8', border: 'rgba(202, 138, 4, 0.3)' };
+        return { color: 'var(--sev-medium)', bg: 'var(--sev-medium-bg)', border: 'var(--sev-medium-border)' };
       default:
-        return { color: '#047857', bg: '#ecfdf5', border: 'rgba(5, 150, 105, 0.3)' };
+        return { color: 'var(--sev-low)', bg: 'var(--sev-low-bg)', border: 'var(--sev-low-border)' };
     }
   };
 
@@ -60,11 +60,11 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
         <div
           style={{
             padding: '18px 24px',
-            borderBottom: '1px solid #e2e8f0',
+            borderBottom: '1px solid var(--border-subtle)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            background: '#f8fafc',
+            background: 'var(--bg-secondary)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -73,20 +73,20 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
                 width: '36px',
                 height: '36px',
                 borderRadius: '8px',
-                background: '#fff1f2',
+                background: 'var(--sev-critical-bg)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: '1px solid rgba(225, 29, 72, 0.25)',
+                border: '1px solid var(--sev-critical-border)',
               }}
             >
-              <Lock size={18} color="#be123c" />
+              <Lock size={18} color="var(--sev-critical)" />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.02rem', fontWeight: 700, color: '#0f172a', letterSpacing: '0.01em' }}>
+              <h2 style={{ fontSize: '1.02rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.01em' }}>
                 Human-Gated Response Authorization
               </h2>
-              <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 Keycloak RBAC &middot; Step-Up Multi-Factor Authentication Required
               </div>
             </div>
@@ -94,10 +94,11 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close authorization modal"
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#64748b',
+              color: 'var(--text-muted)',
               cursor: 'pointer',
               padding: '4px',
             }}
@@ -111,14 +112,14 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
           {/* Action Details Card */}
           <div
             style={{
-              background: '#f8fafc',
+              background: 'var(--bg-secondary)',
               borderRadius: '12px',
               padding: '16px',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--border-subtle)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span style={{ fontSize: '0.76rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Target Containment Action
               </span>
               <span
@@ -132,9 +133,9 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
                 TIER: {action.action_tier}
               </span>
             </div>
-            <div style={{ fontSize: '0.98rem', fontWeight: 600, color: '#0f172a' }}>{action.description}</div>
-            <div style={{ marginTop: '8px', fontSize: '0.78rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
-              Target Asset: <span style={{ color: '#0e7490', fontWeight: 600 }}>{action.target_asset}</span> &middot; Action ID:{' '}
+            <div style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--text-primary)' }}>{action.description}</div>
+            <div style={{ marginTop: '8px', fontSize: '0.78rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+              Target Asset: <span style={{ color: 'var(--accent-cyan)', fontWeight: 600 }}>{action.target_asset}</span> &middot; Action ID:{' '}
               {action.id.slice(0, 8)}
             </div>
           </div>
@@ -144,14 +145,14 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
             style={{
               display: 'flex',
               gap: '12px',
-              background: '#fffbeb',
-              border: '1px solid #fde68a',
+              background: 'var(--warning-bg)',
+              border: '1px solid var(--warning-border)',
               borderRadius: '10px',
               padding: '12px 16px',
             }}
           >
-            <AlertTriangle size={20} color="#d97706" style={{ flexShrink: 0, marginTop: '2px' }} />
-            <div style={{ fontSize: '0.78rem', color: '#78350f', lineHeight: 1.45 }}>
+            <AlertTriangle size={20} color="var(--warning-icon)" style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div style={{ fontSize: '0.78rem', color: 'var(--warning-text)', lineHeight: 1.45 }}>
               <strong>Operational Warning:</strong> Executing this containment action will modify live infrastructure.
               All actions are permanently committed to the immutable audit ledger.
             </div>
@@ -160,7 +161,7 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
           {/* RBAC Operator & MFA Code Form */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 OPERATOR IDENTITY & ROLE
               </label>
               <div
@@ -168,22 +169,22 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  background: '#f8fafc',
+                  background: 'var(--bg-secondary)',
                   padding: '10px 14px',
                   borderRadius: '8px',
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid var(--border-subtle)',
                   fontSize: '0.82rem',
                   fontFamily: 'var(--font-mono)',
-                  color: '#0f172a',
+                  color: 'var(--text-primary)',
                 }}
               >
-                <CheckCircle2 size={16} color="#059669" />
+                <CheckCircle2 size={16} color="var(--sev-low)" />
                 <span>alex.sysadmin (soc_approver)</span>
               </div>
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+              <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 STEP-UP MFA TOTP TOKEN
               </label>
               <input
@@ -193,8 +194,8 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
                 maxLength={6}
                 style={{
                   width: '100%',
-                  background: '#ffffff',
-                  border: '1px solid #93c5fd',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-focus)',
                   borderRadius: '8px',
                   padding: '10px 14px',
                   fontSize: '0.95rem',
@@ -202,7 +203,7 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
                   textAlign: 'center',
                   fontFamily: 'var(--font-mono)',
                   fontWeight: 700,
-                  color: '#1d4ed8',
+                  color: 'var(--accent-primary)',
                   outline: 'none',
                 }}
               />
@@ -211,7 +212,7 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
 
           {/* Justification Notes */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 600, color: '#475569', marginBottom: '6px' }}>
+            <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '6px' }}>
               COMPLIANCE AUDIT JUSTIFICATION
             </label>
             <input
@@ -221,12 +222,12 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
               placeholder="Reason for approving containment..."
               style={{
                 width: '100%',
-                background: '#ffffff',
-                border: '1px solid #cbd5e1',
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-strong)',
                 borderRadius: '8px',
                 padding: '10px 14px',
                 fontSize: '0.82rem',
-                color: '#0f172a',
+                color: 'var(--text-primary)',
                 outline: 'none',
               }}
             />
@@ -236,13 +237,13 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
           {executionLog && (
             <div
               style={{
-                background: '#f8fafc',
+                background: 'var(--bg-code)',
                 borderRadius: '8px',
                 padding: '12px 14px',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.72rem',
-                color: '#0e7490',
-                border: '1px solid #cbd5e1',
+                color: 'var(--text-code)',
+                border: '1px solid var(--border-strong)',
                 whiteSpace: 'pre-line',
                 maxHeight: '110px',
                 overflowY: 'auto',
@@ -257,8 +258,8 @@ export function MfaApprovalModal({ action, isOpen, onClose, onConfirm }: MfaAppr
         <div
           style={{
             padding: '14px 24px',
-            background: '#f8fafc',
-            borderTop: '1px solid #e2e8f0',
+            background: 'var(--bg-secondary)',
+            borderTop: '1px solid var(--border-subtle)',
             display: 'flex',
             justifyContent: 'flex-end',
             gap: '12px',

@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI-SOC | Autonomous Security Operations & Incident Workbench</title>
     <meta name="description" content="AI-SOC: Privacy-preserving Security Operations Center with explainable 4-factor risk scoring, local RAG investigation, and human-gated MFA containment." />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('aisoc-theme');
+          var theme = (stored === 'light' || stored === 'dark')
+            ? stored
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
     <!-- Modern Typography: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

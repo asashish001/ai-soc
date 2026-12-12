@@ -10,18 +10,18 @@ export function AuditLedgerViewer({ logs }: AuditLedgerViewerProps) {
     <div className="glass-panel" style={{ padding: '20px', maxWidth: '1440px', margin: '0 auto', width: '100%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <ScrollText size={18} color="#0e7490" />
-          <h2 style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.04em', color: '#0f172a' }}>
+          <ScrollText size={18} color="var(--accent-cyan)" />
+          <h2 style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-primary)' }}>
             AUDIT LOG ({logs.length})
           </h2>
         </div>
-        <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Append-only compliance trail</span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Append-only compliance trail</span>
       </div>
 
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem', textAlign: 'left' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
+            <tr style={{ borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
               <th style={{ padding: '8px 12px' }}>TIME</th>
               <th style={{ padding: '8px 12px' }}>ACTOR</th>
               <th style={{ padding: '8px 12px' }}>TIER</th>
@@ -36,29 +36,29 @@ export function AuditLedgerViewer({ logs }: AuditLedgerViewerProps) {
               <tr
                 key={log.id}
                 style={{
-                  borderBottom: '1px solid #f1f5f9',
+                  borderBottom: '1px solid var(--border-subtle)',
                   fontFamily: 'var(--font-mono)',
-                  color: '#1e293b',
+                  color: 'var(--text-primary)',
                 }}
               >
-                <td style={{ padding: '10px 12px', whiteSpace: 'nowrap', color: '#64748b' }}>
+                <td style={{ padding: '10px 12px', whiteSpace: 'nowrap', color: 'var(--text-muted)' }}>
                   {new Date(log.timestamp).toLocaleTimeString()}
                 </td>
-                <td style={{ padding: '10px 12px', color: '#0f172a', fontWeight: 600 }}>{log.actor_id}</td>
+                <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontWeight: 600 }}>{log.actor_id}</td>
                 <td style={{ padding: '10px 12px' }}>
                   <span className={`badge ${log.action_tier === 'VERY_HIGH' ? 'badge-critical' : 'badge-medium'}`}>
                     {log.action_tier}
                   </span>
                 </td>
-                <td style={{ padding: '10px 12px', color: '#6d28d9', fontWeight: 500 }}>{log.action_type}</td>
-                <td style={{ padding: '10px 12px', color: '#0e7490', fontWeight: 500 }}>{log.target_asset}</td>
+                <td style={{ padding: '10px 12px', color: 'var(--accent-purple)', fontWeight: 500 }}>{log.action_type}</td>
+                <td style={{ padding: '10px 12px', color: 'var(--accent-cyan)', fontWeight: 500 }}>{log.target_asset}</td>
                 <td style={{ padding: '10px 12px' }}>
                   {log.mfa_claim_present ? (
-                    <span style={{ color: '#047857', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
+                    <span style={{ color: 'var(--sev-low)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
                       <CheckCircle2 size={13} /> Verified
                     </span>
                   ) : (
-                    <span style={{ color: '#64748b' }}>Auto</span>
+                    <span style={{ color: 'var(--text-muted)' }}>Auto</span>
                   )}
                 </td>
                 <td
@@ -68,7 +68,7 @@ export function AuditLedgerViewer({ logs }: AuditLedgerViewerProps) {
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    color: '#475569',
+                    color: 'var(--text-secondary)',
                   }}
                 >
                   {log.execution_stdout || 'Committed.'}

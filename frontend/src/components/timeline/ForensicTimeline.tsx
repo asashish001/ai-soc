@@ -12,12 +12,12 @@ export function ForensicTimeline({ nodes }: ForensicTimelineProps) {
   const getSourceIcon = (source: string) => {
     const s = source.toLowerCase();
     if (s.includes('suricata') || s.includes('net')) {
-      return <Network size={14} color="#0e7490" />;
+      return <Network size={14} color="var(--accent-cyan)" />;
     }
     if (s.includes('wazuh') || s.includes('sysmon')) {
-      return <Terminal size={14} color="#7c3aed" />;
+      return <Terminal size={14} color="var(--accent-purple)" />;
     }
-    return <ShieldAlert size={14} color="#c2410c" />;
+    return <ShieldAlert size={14} color="var(--sev-high)" />;
   };
 
   const getSourceBadgeClass = (source: string) => {
@@ -35,12 +35,12 @@ export function ForensicTimeline({ nodes }: ForensicTimelineProps) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Clock size={18} color="#2563eb" />
-          <h3 style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.03em', color: '#0f172a' }}>
+          <Clock size={18} color="var(--accent-primary)" />
+          <h3 style={{ fontSize: '0.95rem', fontWeight: 700, letterSpacing: '0.03em', color: 'var(--text-primary)' }}>
             CHRONOLOGICAL FORENSIC TIMELINE ({nodes.length} EVENTS)
           </h3>
         </div>
-        <span style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
+        <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
           Earliest to Latest Multi-Source Correlation
         </span>
       </div>
@@ -53,8 +53,7 @@ export function ForensicTimeline({ nodes }: ForensicTimelineProps) {
             top: '8px',
             bottom: '12px',
             width: '2px',
-            background: 'linear-gradient(to bottom, #3b82f6, #8b5cf6, #e11d48)',
-            opacity: 0.45,
+            background: 'var(--border-strong)',
           }}
         />
 
@@ -77,16 +76,16 @@ export function ForensicTimeline({ nodes }: ForensicTimelineProps) {
                     width: '16px',
                     height: '16px',
                     borderRadius: '50%',
-                    background: '#ffffff',
-                    border: '2.5px solid #2563eb',
-                    boxShadow: '0 0 0 3px rgba(37, 99, 235, 0.12)',
+                    background: 'var(--timeline-node-bg)',
+                    border: '2.5px solid var(--accent-primary)',
+                    boxShadow: '0 0 0 3px var(--border-glow)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     zIndex: 2,
                   }}
                 >
-                  <div style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#2563eb' }} />
+                  <div style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--accent-primary)' }} />
                 </div>
 
                 <div
@@ -94,8 +93,8 @@ export function ForensicTimeline({ nodes }: ForensicTimelineProps) {
                   style={{
                     padding: '14px 18px',
                     cursor: 'pointer',
-                    background: isExpanded ? '#eff6ff' : '#f8fafc',
-                    borderColor: isExpanded ? '#93c5fd' : '#e2e8f0',
+                    background: isExpanded ? 'var(--bg-selected)' : 'var(--bg-secondary)',
+                    borderColor: isExpanded ? 'var(--border-selected)' : 'var(--border-subtle)',
                   }}
                   onClick={() => toggleExpand(idx)}
                 >
@@ -123,14 +122,14 @@ export function ForensicTimeline({ nodes }: ForensicTimelineProps) {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: '#475569' }}>
+                      <span style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
                         {formattedTime}
                       </span>
-                      {isExpanded ? <ChevronUp size={16} color="#475569" /> : <ChevronDown size={16} color="#475569" />}
+                      {isExpanded ? <ChevronUp size={16} color="var(--text-secondary)" /> : <ChevronDown size={16} color="var(--text-secondary)" />}
                     </div>
                   </div>
 
-                  <div style={{ marginTop: '8px', fontSize: '0.86rem', color: '#0f172a', fontWeight: 500 }}>
+                  <div style={{ marginTop: '8px', fontSize: '0.86rem', color: 'var(--text-primary)', fontWeight: 500 }}>
                     {node.action_summary}
                   </div>
 
@@ -139,27 +138,27 @@ export function ForensicTimeline({ nodes }: ForensicTimelineProps) {
                       style={{
                         marginTop: '12px',
                         padding: '10px 14px',
-                        background: '#ffffff',
+                        background: 'var(--bg-surface)',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--border-strong)',
                         fontSize: '0.75rem',
                         fontFamily: 'var(--font-mono)',
-                        color: '#475569',
+                        color: 'var(--text-secondary)',
                       }}
                     >
-                      <div style={{ color: '#0e7490', marginBottom: '4px', fontWeight: 700 }}>
+                      <div style={{ color: 'var(--accent-cyan)', marginBottom: '4px', fontWeight: 700 }}>
                         EVIDENCE POINTER & RAW TELEMETRY ID:
                       </div>
                       <div>
-                        OpenSearch Raw Log ID: <span style={{ color: '#0f172a', fontWeight: 600 }}>{node.event_id}</span>
+                        OpenSearch Raw Log ID: <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{node.event_id}</span>
                       </div>
                       <div>
-                        Event Timestamp (UTC): <span style={{ color: '#0f172a' }}>{node.timestamp}</span>
+                        Event Timestamp (UTC): <span style={{ color: 'var(--text-primary)' }}>{node.timestamp}</span>
                       </div>
                       <div>
-                        Telemetry Source: <span style={{ color: '#0f172a' }}>{node.source}</span>
+                        Telemetry Source: <span style={{ color: 'var(--text-primary)' }}>{node.source}</span>
                       </div>
-                      <div style={{ marginTop: '6px', color: '#64748b' }}>
+                      <div style={{ marginTop: '6px', color: 'var(--text-muted)' }}>
                         Deterministic citation verified by Pydantic v2 validator.
                       </div>
                     </div>

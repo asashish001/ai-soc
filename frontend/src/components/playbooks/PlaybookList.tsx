@@ -63,8 +63,8 @@ export function PlaybookList({ actions, onInitiateApproval, onRollback }: Playbo
         className="glass-card"
         style={{
           padding: '14px 16px',
-          background: '#ffffff',
-          borderLeft: isPending && isHighRisk ? '3px solid #e11d48' : isPending ? '3px solid #ea580c' : '3px solid #059669',
+          background: 'var(--bg-surface)',
+          borderLeft: isPending && isHighRisk ? '3px solid var(--sev-critical)' : isPending ? '3px solid var(--sev-high)' : '3px solid var(--sev-low)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
@@ -72,12 +72,12 @@ export function PlaybookList({ actions, onInitiateApproval, onRollback }: Playbo
             {getTierBadge(act.action_tier)}
             {getStatusBadge(act.status)}
           </div>
-          <span style={{ fontSize: '0.75rem', color: '#0e7490', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
             {act.target_asset}
           </span>
         </div>
 
-        <div style={{ marginTop: '8px', fontSize: '0.88rem', fontWeight: 600, color: '#0f172a' }}>
+        <div style={{ marginTop: '8px', fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-primary)' }}>
           {act.description}
         </div>
 
@@ -86,12 +86,12 @@ export function PlaybookList({ actions, onInitiateApproval, onRollback }: Playbo
             style={{
               marginTop: '10px',
               padding: '8px 10px',
-              background: '#f1f5f9',
+              background: 'var(--bg-code)',
               borderRadius: '6px',
               fontSize: '0.73rem',
               fontFamily: 'var(--font-mono)',
-              color: '#065f46',
-              border: '1px solid #cbd5e1',
+              color: 'var(--text-code)',
+              border: '1px solid var(--border-subtle)',
             }}
           >
             <Terminal size={12} style={{ display: 'inline', marginRight: '6px' }} />
@@ -135,13 +135,13 @@ export function PlaybookList({ actions, onInitiateApproval, onRollback }: Playbo
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Shield size={17} color="#059669" />
-          <h3 style={{ fontSize: '0.88rem', fontWeight: 700, letterSpacing: '0.04em', color: '#0f172a' }}>
+          <Shield size={17} color="var(--sev-low)" />
+          <h3 style={{ fontSize: '0.88rem', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-primary)' }}>
             RESPONSE ACTIONS
           </h3>
         </div>
         {pendingActions.length > 0 && (
-          <span style={{ fontSize: '0.74rem', color: '#c2410c', fontWeight: 600 }}>
+          <span style={{ fontSize: '0.74rem', color: 'var(--sev-high)', fontWeight: 600 }}>
             {pendingActions.length} awaiting sign-off
           </span>
         )}
@@ -156,10 +156,10 @@ export function PlaybookList({ actions, onInitiateApproval, onRollback }: Playbo
           style={{
             padding: '12px 14px',
             borderRadius: '8px',
-            background: '#ecfdf5',
-            border: '1px solid rgba(5, 150, 105, 0.25)',
+            background: 'var(--sev-low-bg)',
+            border: '1px solid var(--sev-low-border)',
             fontSize: '0.8rem',
-            color: '#047857',
+            color: 'var(--sev-low)',
             fontWeight: 500,
           }}
         >

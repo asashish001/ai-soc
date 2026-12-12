@@ -12,12 +12,12 @@ export function RiskSummaryBar({ score, severity, breakdown, onViewDetails }: Ri
   const sevClass = severity.toLowerCase();
   const barColor =
     severity.toUpperCase() === 'CRITICAL'
-      ? '#e11d48'
+      ? 'var(--sev-critical)'
       : severity.toUpperCase() === 'HIGH'
-        ? '#ea580c'
+        ? 'var(--sev-high)'
         : severity.toUpperCase() === 'MEDIUM'
-          ? '#ca8a04'
-          : '#059669';
+          ? 'var(--sev-medium)'
+          : 'var(--sev-low)';
 
   const factors = [
     { label: 'Likelihood', value: breakdown.threat_likelihood.score },
@@ -33,14 +33,14 @@ export function RiskSummaryBar({ score, severity, breakdown, onViewDetails }: Ri
         flexDirection: 'column',
         gap: '10px',
         padding: '14px 16px',
-        background: '#f8fafc',
+        background: 'var(--bg-secondary)',
         borderRadius: '12px',
-        border: '1px solid #e2e8f0',
+        border: '1px solid var(--border-subtle)',
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', letterSpacing: '0.04em' }}>
+          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', letterSpacing: '0.04em' }}>
             RISK SCORE
           </span>
           <span className={`badge badge-${sevClass}`} style={{ fontSize: '0.8rem' }}>
@@ -50,8 +50,8 @@ export function RiskSummaryBar({ score, severity, breakdown, onViewDetails }: Ri
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           {factors.map((f) => (
-            <span key={f.label} style={{ fontSize: '0.74rem', color: '#475569', fontFamily: 'var(--font-mono)' }}>
-              {f.label}: <strong style={{ color: '#0f172a' }}>{Math.round(f.value)}</strong>
+            <span key={f.label} style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
+              {f.label}: <strong style={{ color: 'var(--text-primary)' }}>{Math.round(f.value)}</strong>
             </span>
           ))}
           <button
@@ -71,7 +71,7 @@ export function RiskSummaryBar({ score, severity, breakdown, onViewDetails }: Ri
           height: '6px',
           width: '100%',
           borderRadius: '999px',
-          background: '#e2e8f0',
+          background: 'var(--chart-track)',
           overflow: 'hidden',
         }}
       >

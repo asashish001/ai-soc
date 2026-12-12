@@ -1,6 +1,7 @@
-import { Shield, Play, UserCheck, ScrollText, LayoutGrid } from 'lucide-react';
+import { Shield, Play, UserCheck, ScrollText, LayoutGrid, Sun, Moon } from 'lucide-react';
 
 export type MainView = 'incidents' | 'audit';
+export type ThemeMode = 'light' | 'dark';
 
 interface HeaderBarProps {
   readonly activeView: MainView;
@@ -8,6 +9,8 @@ interface HeaderBarProps {
   readonly pendingApprovalsCount: number;
   readonly auditCount: number;
   readonly isHealthy: boolean;
+  readonly theme: ThemeMode;
+  readonly onToggleTheme: () => void;
   readonly onSimulateAttack: () => void;
 }
 
@@ -17,8 +20,12 @@ export function HeaderBar({
   pendingApprovalsCount,
   auditCount,
   isHealthy,
+  theme,
+  onToggleTheme,
   onSimulateAttack,
 }: HeaderBarProps) {
+  const isDark = theme === 'dark';
+
   return (
     <header className="top-bar">
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -28,14 +35,14 @@ export function HeaderBar({
               width: '36px',
               height: '36px',
               borderRadius: '9px',
-              background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+              background: isDark ? '#ffffff' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(37, 99, 235, 0.28)',
+              boxShadow: 'var(--shadow-sm)',
             }}
           >
-            <Shield size={20} color="#ffffff" />
+            <Shield size={20} color={isDark ? '#000000' : '#ffffff'} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -45,7 +52,7 @@ export function HeaderBar({
                   fontWeight: 800,
                   fontFamily: 'var(--font-display)',
                   letterSpacing: '0.04em',
-                  color: '#0f172a',
+                  color: 'var(--text-primary)',
                 }}
               >
                 AI-SOC
@@ -56,7 +63,7 @@ export function HeaderBar({
                   alignItems: 'center',
                   gap: '6px',
                   fontSize: '0.72rem',
-                  color: isHealthy ? '#047857' : '#be123c',
+                  color: isHealthy ? 'var(--sev-low)' : 'var(--sev-critical)',
                   fontFamily: 'var(--font-mono)',
                   fontWeight: 600,
                 }}
@@ -65,7 +72,7 @@ export function HeaderBar({
                 {isHealthy ? 'Online' : 'Degraded'}
               </span>
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Security Operations Workbench</div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Security Operations Workbench</div>
           </div>
         </div>
 
@@ -94,7 +101,19 @@ export function HeaderBar({
         </nav>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <button
+          type="button"
+          className="theme-toggle-btn"
+          onClick={onToggleTheme}
+          aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          aria-pressed={isDark}
+          title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+        >
+          {isDark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
+          <span>{isDark ? 'Dark' : 'Light'}</span>
+        </button>
+
         <button
           type="button"
           className="btn btn-primary"
@@ -112,13 +131,15 @@ export function HeaderBar({
             alignItems: 'center',
             gap: '8px',
             padding: '5px 10px',
-            background: '#eff6ff',
+            background: 'var(--accent-primary-soft)',
             borderRadius: '8px',
-            border: '1px solid #bfdbfe',
+            border: '1px solid var(--accent-primary-border)',
           }}
         >
-          <UserCheck size={15} color="#2563eb" />
-          <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#1e3a8a' }}>alex.sysadmin</div>
+          <UserCheck size={15} color="var(--accent-primary)" />
+          <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--accent-primary-text)' }}>
+            alex.sysadmin
+          </div>
         </div>
       </div>
     </header>
