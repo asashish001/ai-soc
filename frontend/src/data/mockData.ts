@@ -222,6 +222,75 @@ export const INITIAL_MOCK_AUDIT: AuditLog[] = [
   },
 ];
 
+export interface NormalizedEventInput {
+  readonly raw_log_id: string;
+  readonly timestamp: string;
+  readonly source_type: string;
+  readonly event_type: string;
+  readonly severity: number;
+  readonly host_id: string;
+  readonly user?: string;
+  readonly src_ip?: string;
+  readonly dest_ip?: string;
+  readonly dest_port?: number;
+  readonly rule_id?: string;
+  readonly mitre_technique_id?: string;
+  readonly description: string;
+}
+
+export function createSimulatedTelemetryBatch(): NormalizedEventInput[] {
+  const tag = Date.now().toString(36).slice(-4);
+  const octet = (Date.now() % 200) + 20;
+  const hostId = `ws-fin-${tag}.corp.local`;
+  const user = `finance-${tag}@corp.local`;
+  const attackerIp = `203.0.113.${octet}`;
+  const now = Date.now();
+
+  return [
+    {
+      raw_log_id: `evt-net-${tag}-1`,
+      timestamp: new Date(now - 120000).toISOString(),
+      source_type: 'suricata',
+      event_type: 'c2_communication',
+      severity: 8,
+      host_id: hostId,
+      user,
+      src_ip: attackerIp,
+      dest_ip: `10.0.3.${octet}`,
+      dest_port: 443,
+      rule_id: 'ET MALWARE Suspicious Payload Staging Download',
+      mitre_technique_id: 'T1071.001',
+      description: `Encrypted payload staging download observed from ${attackerIp} to ${hostId}`,
+    },
+    {
+      raw_log_id: `evt-wazuh-${tag}-2`,
+      timestamp: new Date(now - 60000).toISOString(),
+      source_type: 'wazuh',
+      event_type: 'process_creation',
+      severity: 9,
+      host_id: hostId,
+      user,
+      src_ip: attackerIp,
+      rule_id: 'Wazuh-Sysmon-PowerShell-Encoded',
+      mitre_technique_id: 'T1059.001',
+      description: 'PowerShell executed obfuscated stage-2 loader from user AppData directory',
+    },
+    {
+      raw_log_id: `evt-sysmon-${tag}-3`,
+      timestamp: new Date(now).toISOString(),
+      source_type: 'wazuh',
+      event_type: 'ransomware',
+      severity: 10,
+      host_id: hostId,
+      user,
+      src_ip: attackerIp,
+      rule_id: 'Wazuh-Ransomware-Shadow-Delete',
+      mitre_technique_id: 'T1490',
+      description: 'vssadmin.exe delete shadows /all /quiet executed with canary file modifications',
+    },
+  ];
+}
+
 export function createSimulatedCase(): IncidentCase {
   const nowIso = new Date().toISOString();
   const caseId = `case-${Date.now().toString(36)}`;

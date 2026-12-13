@@ -3,7 +3,11 @@
  */
 
 import type { IncidentCase, PlaybookAction, AuditLog, SystemHealth } from '../types';
-import { INITIAL_MOCK_CASES, INITIAL_MOCK_AUDIT } from '../data/mockData';
+import {
+  INITIAL_MOCK_CASES,
+  INITIAL_MOCK_AUDIT,
+  type NormalizedEventInput,
+} from '../data/mockData';
 
 const API_BASE = '/api/v1';
 
@@ -20,6 +24,31 @@ export async function fetchIncidents(): Promise<IncidentCase[]> {
     // Backend offline; use local fallback state
   }
   return INITIAL_MOCK_CASES;
+}
+
+export async function ingestTelemetryEvent(event: NormalizedEventInput): Promise<IncidentCase> {
+  const res = await fetch(`${API_BASE}/incidents/ingest`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(event),
+  });
+  if (!res.ok) {
+    throw new Error(`Ingest failed with status ${res.status}`);
+  }
+  return await res.json();
+}
+
+export async function runCaseInvestigation(caseId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/incidents/${caseId}/investigate`, {
+    method: 'POST',
+    headers: {
+      'X-Actor-ID': 'alex.sysadmin',
+      'X-Actor-Role': 'soc_analyst',
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`Investigation failed with status ${res.status}`);
+  }
 }
 
 export async function approvePlaybook(

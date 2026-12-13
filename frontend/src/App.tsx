@@ -1,7 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { IncidentCase, PlaybookAction, AuditLog } from './types';
-import { fetchIncidents, fetchAuditLogs, fetchHealth, approvePlaybook } from './api/client';
-import { INITIAL_MOCK_CASES, INITIAL_MOCK_AUDIT, createSimulatedCase } from './data/mockData';
+import {
+  fetchIncidents,
+  fetchAuditLogs,
+  fetchHealth,
+  approvePlaybook,
+  ingestTelemetryEvent,
+  runCaseInvestigation,
+} from './api/client';
+import {
+  INITIAL_MOCK_CASES,
+  INITIAL_MOCK_AUDIT,
+  createSimulatedCase,
+  createSimulatedTelemetryBatch,
+} from './data/mockData';
 import { HeaderBar, type MainView, type ThemeMode } from './components/layout/HeaderBar';
 import { IncidentQueue } from './components/incidents/IncidentQueue';
 import { RiskSummaryBar } from './components/risk/RiskSummaryBar';
@@ -52,6 +64,7 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pendingApprovalAction, setPendingApprovalAction] = useState<PlaybookAction | null>(null);
   const [citationModalText, setCitationModalText] = useState<string | null>(null);
+  const [isSimulating, setIsSimulating] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -160,25 +173,10 @@ export function App() {
       ),
     );
 
-    const newAudit: AuditLog = {
-      id: `aud-${Date.now()}`,
-      case_id: selectedCase.id,
-      action_id: actionId,
-      actor_id: 'alex.sysadmin',
-      actor_role: 'soc_approver',
-      action_tier: updatedAction.action_tier,
-      action_type: 'HUMAN_APPROVE',
-      target_asset: updatedAction.target_asset,
-      state_before: 'PENDING_APPROVAL',
-      state_after: 'EXECUTED',
-      mfa_claim_present: true,
-      mfa_verified_at: new Date().toISOString(),
-      execution_stdout:
-        updatedAction.execution_stdout ||
-        `Executed ${updatedAction.action_name} on ${updatedAction.target_asset}.`,
-      timestamp: new Date().toISOString(),
-    };
-    setAuditLogs((prev) => [newAudit, ...prev]);
+    const liveAudits = await fetchAuditLogs();
+    if (liveAudits.length > 0) {
+      setAuditLogs(liveAudits);
+    }
   };
 
   const handleRollbackAction = (action: PlaybookAction) => {
@@ -215,12 +213,36 @@ export function App() {
     setAuditLogs((prev) => [rollbackAudit, ...prev]);
   };
 
-  const handleTriggerSimulatedAttack = () => {
-    const newCase = createSimulatedCase();
-    setCases((prev) => [newCase, ...prev]);
-    setSelectedCaseId(newCase.id);
-    setActiveView('incidents');
-    setDetailTab('overview');
+  const handleTriggerSimulatedAttack = async () => {
+    setIsSimulating(true);
+    try {
+      const batch = createSimulatedTelemetryBatch();
+      let correlatedCase: IncidentCase | null = null;
+      for (const event of batch) {
+        correlatedCase = await ingestTelemetryEvent(event);
+      }
+
+      if (correlatedCase) {
+        await runCaseInvestigation(correlatedCase.id);
+        const [liveCases, liveAudits] = await Promise.all([fetchIncidents(), fetchAuditLogs()]);
+        if (liveCases.length > 0) {
+          setCases(liveCases);
+          setSelectedCaseId(correlatedCase.id);
+        }
+        if (liveAudits.length > 0) {
+          setAuditLogs(liveAudits);
+        }
+      }
+    } catch {
+      // Offline fallback if backend is unreachable
+      const fallbackCase = createSimulatedCase();
+      setCases((prev) => [fallbackCase, ...prev]);
+      setSelectedCaseId(fallbackCase.id);
+    } finally {
+      setActiveView('incidents');
+      setDetailTab('overview');
+      setIsSimulating(false);
+    }
   };
 
   return (
@@ -234,6 +256,7 @@ export function App() {
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onSimulateAttack={handleTriggerSimulatedAttack}
+        isSimulating={isSimulating}
       />
 
       {activeView === 'audit' ? (

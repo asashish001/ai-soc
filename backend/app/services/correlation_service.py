@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.case import IncidentCase
 from app.models.playbook import PlaybookAction
@@ -114,6 +115,7 @@ class CorrelationService:
         # Query recent open/investigating cases to find entity matches
         stmt = (
             select(IncidentCase)
+            .options(selectinload(IncidentCase.playbook_actions))
             .where(
                 IncidentCase.status.in_(["NEW", "CORRELATING", "INVESTIGATING", "PENDING_APPROVAL"]),
                 IncidentCase.updated_at >= cutoff_time,
@@ -148,10 +150,43 @@ class CorrelationService:
             if new_entities:
                 matching_case.entities = list(matching_case.entities) + new_entities
 
-            # Recalculate risk score
-            # Simulate reconstruction of event history for risk evaluation
+            # Append timeline node if not already recorded
+            existing_node_ids = {
+                n.get("event_id") for n in matching_case.timeline_nodes if isinstance(n, dict)
+            }
+            if event.raw_log_id not in existing_node_ids:
+                matching_case.timeline_nodes = list(matching_case.timeline_nodes) + [
+                    {
+                        "event_id": event.raw_log_id,
+                        "timestamp": event.timestamp.isoformat(),
+                        "source": event.source_type,
+                        "mitre_technique_id": event.mitre_technique_id,
+                        "action_summary": event.description,
+                        "event_type": event.event_type,
+                        "severity": event.severity,
+                    }
+                ]
+
+            # Reconstruct correlated event bundle for multi-source risk scoring
+            bundle_events = [
+                NormalizedEvent(
+                    raw_log_id=str(n.get("event_id", event.raw_log_id)),
+                    timestamp=n.get("timestamp") or event.timestamp,
+                    source_type=str(n.get("source", event.source_type)),
+                    event_type=str(n.get("event_type", event.event_type)),
+                    severity=int(n.get("severity", event.severity)),
+                    host_id=event.host_id,
+                    user=event.user,
+                    src_ip=event.src_ip,
+                    mitre_technique_id=n.get("mitre_technique_id"),
+                    description=str(n.get("action_summary", event.description)),
+                )
+                for n in matching_case.timeline_nodes
+                if isinstance(n, dict)
+            ] or [event]
+
             risk_result = risk_engine.evaluate_incident_risk(
-                events=[event],  # Current event in bundle
+                events=bundle_events,
                 primary_host_id=event.host_id,
                 primary_ip=event.src_ip,
             )
@@ -160,8 +195,36 @@ class CorrelationService:
             matching_case.risk_breakdown = risk_result.breakdown.model_dump()
             matching_case.updated_at = datetime.now(timezone.utc)
 
+            # Draft any newly triggered playbooks not already present on the case
+            existing_action_names = {a.action_name for a in matching_case.playbook_actions}
+            new_actions = self._generate_playbook_drafts(
+                case_id=matching_case.id,
+                events=bundle_events,
+                primary_host=event.host_id,
+                primary_user=event.user,
+                primary_ip=event.src_ip,
+            )
+            for act in new_actions:
+                if act.action_name not in existing_action_names:
+                    session.add(act)
+                    if act.status == "AUTO_APPROVED":
+                        session.add(
+                            AuditLog(
+                                case_id=matching_case.id,
+                                action_id=act.id,
+                                actor_id="system_worker",
+                                actor_role="system",
+                                action_tier=act.action_tier,
+                                action_type="AUTO_APPROVE",
+                                target_asset=act.target_asset,
+                                state_before="DRAFTED",
+                                state_after="AUTO_APPROVED",
+                                mfa_claim_present=False,
+                            )
+                        )
+
             await session.commit()
-            await session.refresh(matching_case)
+            await session.refresh(matching_case, ["playbook_actions"])
             return matching_case
 
         # Otherwise, create a new IncidentCase
@@ -188,6 +251,8 @@ class CorrelationService:
                     "source": event.source_type,
                     "mitre_technique_id": event.mitre_technique_id,
                     "action_summary": event.description,
+                    "event_type": event.event_type,
+                    "severity": event.severity,
                 }
             ],
         )
@@ -222,7 +287,7 @@ class CorrelationService:
                 session.add(audit)
 
         await session.commit()
-        await session.refresh(new_case)
+        await session.refresh(new_case, ["playbook_actions"])
         return new_case
 
 

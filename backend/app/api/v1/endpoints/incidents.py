@@ -89,25 +89,36 @@ async def run_ai_investigation(
     if not case:
         raise IncidentNotFoundError(case_id=str(case_id))
 
-    # Reconstruct event objects from case records
-    dummy_events = [
-        NormalizedEvent(
-            raw_log_id=ev_id,
-            timestamp=case.created_at,
-            source_type="wazuh",
-            event_type="suspicious_activity",
-            severity=int(case.risk_score / 10.0) or 5,
-            host_id=case.entities[0]["value"] if case.entities else "endpoint-01",
-            user=next((e["value"] for e in case.entities if e.get("type") == "user"), None),
-            description=case.title,
+    # Reconstruct event objects from stored timeline nodes (or fallback to raw_event_ids)
+    timeline_by_id = {
+        node.get("event_id"): node
+        for node in (case.timeline_nodes or [])
+        if isinstance(node, dict) and node.get("event_id")
+    }
+    host_entity = next((e["value"] for e in case.entities if e.get("type") == "host_id"), None)
+    user_entity = next((e["value"] for e in case.entities if e.get("type") == "user"), None)
+
+    reconstructed_events = []
+    for ev_id in case.raw_event_ids:
+        node = timeline_by_id.get(ev_id, {})
+        reconstructed_events.append(
+            NormalizedEvent(
+                raw_log_id=ev_id,
+                timestamp=node.get("timestamp") or case.created_at,
+                source_type=node.get("source") or "wazuh",
+                event_type="suspicious_activity",
+                severity=int(case.risk_score / 10.0) or 5,
+                host_id=host_entity or (case.entities[0]["value"] if case.entities else "endpoint-01"),
+                user=user_entity,
+                mitre_technique_id=node.get("mitre_technique_id"),
+                description=node.get("action_summary") or case.title,
+            )
         )
-        for ev_id in case.raw_event_ids
-    ]
 
     # Run air-gapped local RAG investigation
     investigation = await rag_investigator.investigate_incident(
         case_id=str(case_id),
-        events=dummy_events,
+        events=reconstructed_events,
         strict_validation=True,
     )
 
@@ -115,7 +126,15 @@ async def run_ai_investigation(
     case.ai_summary = investigation.summary
     case.timeline_nodes = [node.model_dump(mode="json") for node in investigation.timeline]
     case.mitre_techniques = investigation.mitre_techniques
-    case.status = "INVESTIGATING"
+
+    stmt_with_actions = (
+        select(IncidentCase)
+        .options(selectinload(IncidentCase.playbook_actions))
+        .where(IncidentCase.id == case_id)
+    )
+    refreshed = (await db.execute(stmt_with_actions)).scalar_one()
+    has_pending = any(a.status == "PENDING_APPROVAL" for a in refreshed.playbook_actions)
+    case.status = "PENDING_APPROVAL" if has_pending else "INVESTIGATING"
 
     await db.commit()
     return investigation

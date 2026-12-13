@@ -1,15 +1,49 @@
 """Integration tests for FastAPI endpoints (Healthz, Incidents, Playbooks, Audit)."""
 
+import asyncio
 from datetime import datetime, timezone
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.core.database import get_db
 from app.main import app
+from app.models.base import Base
+
 
 @pytest.fixture(scope="module")
-def client():
+def client(tmp_path_factory):
+    db_path = tmp_path_factory.mktemp("aisoc_test") / "test_integration.db"
+    test_engine = create_async_engine(f"sqlite+aiosqlite:///{db_path.as_posix()}", echo=False)
+    TestSessionLocal = async_sessionmaker(
+        bind=test_engine,
+        class_=AsyncSession,
+        expire_on_commit=False,
+        autocommit=False,
+        autoflush=False,
+    )
+
+    async def init_models():
+        async with test_engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+
+    asyncio.run(init_models())
+
+    async def override_get_db():
+        async with TestSessionLocal() as session:
+            try:
+                yield session
+            except Exception:
+                await session.rollback()
+                raise
+            finally:
+                await session.close()
+
+    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
+    app.dependency_overrides.clear()
+    asyncio.run(test_engine.dispose())
 
 
 def test_healthz_endpoint(client):

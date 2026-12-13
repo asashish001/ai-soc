@@ -12,6 +12,7 @@ interface HeaderBarProps {
   readonly theme: ThemeMode;
   readonly onToggleTheme: () => void;
   readonly onSimulateAttack: () => void;
+  readonly isSimulating?: boolean;
 }
 
 export function HeaderBar({
@@ -23,6 +24,7 @@ export function HeaderBar({
   theme,
   onToggleTheme,
   onSimulateAttack,
+  isSimulating = false,
 }: HeaderBarProps) {
   const isDark = theme === 'dark';
 
@@ -118,11 +120,12 @@ export function HeaderBar({
           type="button"
           className="btn btn-primary"
           onClick={onSimulateAttack}
+          disabled={isSimulating}
           style={{ fontSize: '0.78rem', padding: '7px 12px' }}
           title="Inject a sample ransomware incident to test triage & MFA approval"
         >
           <Play size={14} />
-          Simulate Attack
+          {isSimulating ? 'Simulating...' : 'Simulate Attack'}
         </button>
 
         <div
